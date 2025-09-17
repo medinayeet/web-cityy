@@ -1,64 +1,3 @@
-<?php
-// =========================
-// Conexión a la Base de Datos
-// =========================
-$conexion = new mysqli("localhost", "root", "", "guardianesdelaciudad");
-if ($conexion->connect_error) {
-    die("Error en la conexión: " . $conexion->connect_error);
-}
-
-// =========================
-// Manejo de Login y Registro
-// =========================
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    if (isset($_POST["accion"]) && $_POST["accion"] == "registrar") {
-        $usuario = $_POST["usuario"];
-        $email = $_POST["email"];
-        $password = $_POST["password"];
-
-        // Verificar si el usuario o email ya existen
-        $check_sql = "SELECT * FROM usuarios WHERE username='$usuario' OR email='$email'";
-        $check_result = $conexion->query($check_sql);
-        
-        if ($check_result->num_rows > 0) {
-            echo "existe";
-        } else {
-            // Hash de la contraseña por seguridad
-            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-            
-            $sql = "INSERT INTO usuarios (username, email, password, created_at) VALUES ('$usuario', '$email', '$hashed_password', NOW())";
-            if ($conexion->query($sql)) {
-                echo "ok";
-            } else {
-                echo "error";
-            }
-        }
-        exit;
-    }
-
-    if (isset($_POST["accion"]) && $_POST["accion"] == "login") {
-        $usuario = $_POST["usuario"];
-        $password = $_POST["password"];
-
-        // Buscar por username o email
-        $sql = "SELECT * FROM usuarios WHERE username='$usuario' OR email='$usuario'";
-        $result = $conexion->query($sql);
-
-        if ($result->num_rows > 0) {
-            $user_data = $result->fetch_assoc();
-            // Verificar la contraseña hasheada
-            if (password_verify($password, $user_data['password'])) {
-                echo "ok";
-            } else {
-                echo "error";
-            }
-        } else {
-            echo "error";
-        }
-        exit;
-    }
-}
-?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -293,3 +232,4 @@ setInterval(()=>{if(Math.random()>0.8){const rp=players[Math.floor(Math.random()
 </script>
 </body>
 </html>
+
